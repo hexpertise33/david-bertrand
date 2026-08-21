@@ -95,18 +95,22 @@ info "Étape 6 — Domaine personnalisé $DOMAIN."
 cat <<EOF
 
   Wrangler ne sait PAS attacher un domaine personnalisé à un projet Pages
-  (aucune sous-commande ne le permet). Cela se fait au tableau de bord, et
-  comme $DOMAIN est déjà géré sur ton compte Cloudflare, les enregistrements
-  DNS seront créés automatiquement — tu gardes la main sur cette étape :
+  (aucune sous-commande ne le permet), et $DOMAIN est encore délégué à OVH.
+  Il faut donc d'abord confier la zone à Cloudflare — la marche à suivre
+  complète, avec la précaution à prendre sur les MX (email OVH), est dans
+  le README, section « Domaine personnalisé ».
 
-    1. https://dash.cloudflare.com → Workers & Pages → $PROJECT
-    2. Onglet « Custom domains » → « Set up a custom domain »
-    3. Saisir : $DOMAIN  (puis recommencer pour www.$DOMAIN si tu le veux)
-    4. Cloudflare affiche le CNAME qu'il va créer → « Activate domain »
+  En résumé :
 
-  Puis vérifie la propagation (quelques minutes) :
+    1. dash.cloudflare.com → Add a site → $DOMAIN  (vérifier les MX importés)
+    2. OVH → Noms de domaine → $DOMAIN → Serveurs DNS → ceux de Cloudflare
+    3. Une fois la zone active : Workers & Pages → $PROJECT
+       → Custom domains → Set up a custom domain → $DOMAIN
 
-    dig +short $DOMAIN
+  Puis vérifie la propagation :
+
+    dig +short NS $DOMAIN
+    dig +short MX $DOMAIN
     curl -I https://$DOMAIN
 
 EOF
