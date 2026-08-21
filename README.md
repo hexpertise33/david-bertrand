@@ -5,19 +5,63 @@ enfant de boire ». Page statique autonome, déployée sur Cloudflare Pages.
 
 ```
 .
-├── index.html   ← le site (un seul fichier, tout est embarqué)
-├── deploy.sh    ← déploiement guidé vers Cloudflare Pages
+├── public/
+│   └── index.html   ← le site (un seul fichier, tout est embarqué)
+├── deploy.sh        ← déploiement en ligne de commande (optionnel)
 └── README.md
 ```
 
-Le déploiement ne publie que `index.html` : le script le copie dans un dossier
-temporaire avant l'envoi, pour que `deploy.sh`, ce README et `.claude/` ne se
-retrouvent jamais accessibles sur le web.
+Seul `public/` est publié. `deploy.sh` et ce README restent à la racine et ne
+sont donc jamais accessibles sur le web.
 
-## Déploiement
+## Déploiement — méthode recommandée (fonctionne depuis un téléphone)
 
-À lancer **depuis ton ordinateur**, pas depuis une session Claude Code distante :
-la connexion Cloudflare ouvre ton navigateur, ce qui suppose un poste local.
+Cloudflare Pages se branche directement sur ce dépôt GitHub et redéploie tout
+seul à chaque `push` sur `main`. Aucun terminal, aucun outil à installer :
+tout se fait depuis un navigateur, y compris mobile.
+
+1. [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → **Pages**
+2. **Connect to Git** → autoriser GitHub → choisir ce dépôt
+3. Renseigner la configuration de build :
+
+   | Champ                       | Valeur   |
+   | --------------------------- | -------- |
+   | Project name                | `bibul`  |
+   | Production branch           | `main`   |
+   | Framework preset            | `None`   |
+   | Build command               | *(vide)* |
+   | **Build output directory**  | `public` |
+
+4. **Save and Deploy**
+
+Le site est en ligne sur `https://bibul.pages.dev` au bout d'une minute environ.
+Le champ **Build output directory** est le seul réglage qui compte : c'est lui
+qui garantit que seul `public/` est publié.
+
+## Domaine personnalisé `bibul.fr`
+
+Comme `bibul.fr` est déjà géré sur ton compte Cloudflare, les enregistrements
+DNS sont créés automatiquement — là aussi, faisable depuis un téléphone :
+
+1. [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **bibul**
+2. Onglet **Custom domains** → **Set up a custom domain**
+3. Saisir `bibul.fr` (répéter pour `www.bibul.fr` si souhaité)
+4. Cloudflare affiche le CNAME qu'il va créer → **Activate domain**
+
+Le certificat TLS est émis automatiquement ; comptez jusqu'à une quinzaine de
+minutes avant que `https://bibul.fr` soit pleinement opérationnel.
+
+## Mettre à jour le site
+
+Modifie `public/index.html` et pousse sur `main` : Cloudflare redéploie seul.
+Chaque déploiement crée une nouvelle version ; les précédentes restent
+consultables et réactivables depuis l'onglet **Deployments**.
+
+## Déploiement — méthode ligne de commande (optionnelle)
+
+`deploy.sh` fait la même chose depuis un ordinateur, sans passer par
+l'intégration Git. Il n'est **pas** utilisable depuis un téléphone :
+`wrangler login` ouvre une page sur `localhost` et suppose donc un poste local.
 
 ```bash
 ./deploy.sh
@@ -25,51 +69,13 @@ la connexion Cloudflare ouvre ton navigateur, ce qui suppose un poste local.
 
 Le script explique chaque étape avant de l'exécuter et demande confirmation
 avant la connexion, la création du projet et le déploiement. Il ne touche
-jamais à ton DNS : cette étape reste manuelle (voir plus bas).
+jamais au DNS. Il utilise Wrangler via `npx wrangler@4`, sans rien installer
+globalement.
 
-Ce qu'il fait :
-
-1. vérifie que `index.html` et Node.js sont présents ;
-2. utilise Wrangler (via `npx wrangler@4`, sans rien installer globalement) ;
-3. te connecte à Cloudflare (`wrangler login`) si ce n'est pas déjà fait ;
-4. crée le projet Pages `bibul` s'il n'existe pas ;
-5. déploie la page ;
-6. vérifie que `https://bibul.pages.dev` répond `200`.
-
-## Domaine personnalisé `bibul.fr`
-
-**Wrangler ne peut pas faire cette étape.** Le CLI n'expose aucune commande
-pour attacher un domaine à un projet Pages — `wrangler pages` se limite à
-`dev`, `functions`, `project`, `deployment`, `deploy`, `secret` et `download`.
-
-Comme `bibul.fr` est déjà géré sur ton compte Cloudflare, le tableau de bord
-crée les enregistrements DNS automatiquement :
-
-1. [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **bibul**
-2. Onglet **Custom domains** → **Set up a custom domain**
-3. Saisir `bibul.fr` (répéter pour `www.bibul.fr` si souhaité)
-4. Cloudflare affiche le CNAME qu'il va créer → **Activate domain**
-
-Vérification, quelques minutes plus tard :
-
-```bash
-dig +short bibul.fr
-curl -I https://bibul.fr
-```
-
-Le certificat TLS est émis automatiquement par Cloudflare ; comptez jusqu'à
-une quinzaine de minutes avant que `https://` soit pleinement opérationnel.
-
-## Mettre à jour le site
-
-Modifie `index.html`, puis relance :
-
-```bash
-./deploy.sh
-```
-
-Chaque déploiement crée une nouvelle version ; les précédentes restent
-consultables et réactivables depuis l'onglet **Deployments** du tableau de bord.
+À noter : Wrangler n'expose **aucune** commande pour attacher un domaine
+personnalisé à un projet Pages — `wrangler pages` se limite à `dev`,
+`functions`, `project`, `deployment`, `deploy`, `secret` et `download`. Cette
+étape passe forcément par le tableau de bord, quelle que soit la méthode.
 
 ## Dépendances externes
 

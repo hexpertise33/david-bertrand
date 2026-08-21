@@ -13,6 +13,7 @@ set -euo pipefail
 PROJECT="bibul"
 DOMAIN="bibul.fr"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PUBLIC="$DIR/public"
 
 info()  { printf '\n\033[1;34m▸ %s\033[0m\n' "$1"; }
 ok()    { printf '\033[1;32m✓ %s\033[0m\n' "$1"; }
@@ -27,8 +28,8 @@ confirm() {
 
 # ---------------------------------------------------------------- 0. contrôles
 info "Étape 0 — Vérification du contenu à déployer."
-[[ -f "$DIR/index.html" ]] || die "Introuvable : $DIR/index.html"
-ok "index.html trouvé ($(du -h "$DIR/index.html" | cut -f1))."
+[[ -f "$PUBLIC/index.html" ]] || die "Introuvable : $PUBLIC/index.html"
+ok "public/index.html trouvé ($(du -h "$PUBLIC/index.html" | cut -f1))."
 
 command -v node >/dev/null 2>&1 || die "Node.js n'est pas installé. Voir https://nodejs.org"
 ok "Node $(node -v)."
@@ -67,18 +68,12 @@ else
 fi
 
 # -------------------------------------------------------------- 4. déploiement
-# index.html vit à la racine du dépôt, à côté de deploy.sh, README.md et .claude/.
-# On ne publie donc pas la racine telle quelle : on passe par un dossier
-# temporaire qui ne contient que la page, pour garantir que rien d'autre ne se
-# retrouve en ligne.
-info "Étape 4 — Envoi de index.html vers Cloudflare Pages (le HTML n'est pas modifié)."
+# Seul public/ part en ligne : deploy.sh, README.md et .claude/ restent à la
+# racine et ne sont donc jamais accessibles sur le web.
+info "Étape 4 — Envoi de public/ vers Cloudflare Pages (le HTML n'est pas modifié)."
 confirm "Déployer maintenant ?"
 
-STAGE="$(mktemp -d)"
-trap 'rm -rf "$STAGE"' EXIT
-cp "$DIR/index.html" "$STAGE/index.html"
-
-"${WRANGLER[@]}" pages deploy "$STAGE" \
+"${WRANGLER[@]}" pages deploy "$PUBLIC" \
   --project-name "$PROJECT" \
   --branch main \
   --commit-dirty=true
