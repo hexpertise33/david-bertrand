@@ -47,9 +47,13 @@ fi
 
 # -------------------------------------------------------------------- 2. login
 info "Étape 2 — Connexion à ton compte Cloudflare (ouvre ton navigateur)."
-if "${WRANGLER[@]}" whoami >/dev/null 2>&1; then
+# Attention : `wrangler whoami` sort en code 0 même sans authentification, en
+# affichant « You are not authenticated ». Le code de retour ne dit donc rien —
+# il faut lire la sortie, et n'admettre la session que sur un signe positif.
+WHOAMI="$("${WRANGLER[@]}" whoami 2>&1 || true)"
+if grep -qi 'account id' <<<"$WHOAMI" && ! grep -qi 'not authenticated' <<<"$WHOAMI"; then
   ok "Déjà connecté :"
-  "${WRANGLER[@]}" whoami 2>/dev/null | grep -i -E 'account|email' || true
+  grep -i -E 'account name|account id|email' <<<"$WHOAMI" | head -3
 else
   echo "Une fenêtre de navigateur va s'ouvrir pour t'authentifier chez Cloudflare."
   confirm "Lancer la connexion maintenant ?"
@@ -63,8 +67,16 @@ if "${WRANGLER[@]}" pages project list 2>/dev/null | grep -q -E "(^|[[:space:]])
   ok "Le projet « $PROJECT » existe déjà — on le réutilise."
 else
   confirm "Créer le projet Pages « $PROJECT » ?"
-  "${WRANGLER[@]}" pages project create "$PROJECT" --production-branch main
-  ok "Projet créé."
+  # Si la liste précédente a échoué silencieusement, le projet peut exister
+  # malgré tout : on ne traite comme fatal que les autres erreurs.
+  if CREATE_OUT="$("${WRANGLER[@]}" pages project create "$PROJECT" --production-branch main 2>&1)"; then
+    ok "Projet créé."
+  elif grep -qi 'already exists' <<<"$CREATE_OUT"; then
+    ok "Le projet « $PROJECT » existe déjà — on le réutilise."
+  else
+    printf '%s\n' "$CREATE_OUT" >&2
+    die "Création du projet impossible (voir l'erreur ci-dessus)."
+  fi
 fi
 
 # -------------------------------------------------------------- 4. déploiement
