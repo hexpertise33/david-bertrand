@@ -1,17 +1,18 @@
-# Bibul — déploiement sur Cloudflare Pages
+# Bibul
 
-Landing page autonome pour `bibul.fr`, prête à déployer sur Cloudflare Pages.
+Landing page de [bibul.fr](https://bibul.fr) — « La gourde qui rappelle à votre
+enfant de boire ». Page statique autonome, déployée sur Cloudflare Pages.
 
 ```
-bibul/
-├── public/
-│   └── index.html   ← le site (c'est ce dossier qui est publié)
-├── deploy.sh        ← script de déploiement guidé
-└── README.md        ← ce fichier
+.
+├── index.html   ← le site (un seul fichier, tout est embarqué)
+├── deploy.sh    ← déploiement guidé vers Cloudflare Pages
+└── README.md
 ```
 
-Seul le contenu de `public/` est mis en ligne. `deploy.sh` et ce README restent
-en dehors du dossier publié, ils ne seront donc jamais accessibles sur le web.
+Le déploiement ne publie que `index.html` : le script le copie dans un dossier
+temporaire avant l'envoi, pour que `deploy.sh`, ce README et `.claude/` ne se
+retrouvent jamais accessibles sur le web.
 
 ## Déploiement
 
@@ -19,9 +20,7 @@ en dehors du dossier publié, ils ne seront donc jamais accessibles sur le web.
 la connexion Cloudflare ouvre ton navigateur, ce qui suppose un poste local.
 
 ```bash
-git clone <ce-dépôt>
-cd david-bertrand
-./bibul/deploy.sh
+./deploy.sh
 ```
 
 Le script explique chaque étape avant de l'exécuter et demande confirmation
@@ -30,11 +29,11 @@ jamais à ton DNS : cette étape reste manuelle (voir plus bas).
 
 Ce qu'il fait :
 
-1. vérifie que `public/index.html` et Node.js sont présents ;
+1. vérifie que `index.html` et Node.js sont présents ;
 2. utilise Wrangler (via `npx wrangler@4`, sans rien installer globalement) ;
 3. te connecte à Cloudflare (`wrangler login`) si ce n'est pas déjà fait ;
 4. crée le projet Pages `bibul` s'il n'existe pas ;
-5. déploie `public/` tel quel ;
+5. déploie la page ;
 6. vérifie que `https://bibul.pages.dev` répond `200`.
 
 ## Domaine personnalisé `bibul.fr`
@@ -63,10 +62,10 @@ une quinzaine de minutes avant que `https://` soit pleinement opérationnel.
 
 ## Mettre à jour le site
 
-Remplace `public/index.html`, puis relance :
+Modifie `index.html`, puis relance :
 
 ```bash
-./bibul/deploy.sh
+./deploy.sh
 ```
 
 Chaque déploiement crée une nouvelle version ; les précédentes restent
@@ -84,3 +83,12 @@ JavaScript externe. Elle appelle en revanche **deux polices Google Fonts** :
 Ça fonctionne sans réglage particulier sur Pages. Pour une page réellement
 sans appel tiers (confidentialité, RGPD, performance en première visite), il
 faudrait héberger les fichiers de police et les intégrer en `@font-face`.
+
+## Historique
+
+Ce dépôt hébergeait auparavant la page de présentation de David Bertrand.
+Elle a été remplacée par Bibul, mais reste consultable dans l'historique git :
+
+```bash
+git show 2320eb2:index.html > david-bertrand.html
+```
