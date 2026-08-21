@@ -83,12 +83,3 @@ JavaScript externe. Elle appelle en revanche **deux polices Google Fonts** :
 Ça fonctionne sans réglage particulier sur Pages. Pour une page réellement
 sans appel tiers (confidentialité, RGPD, performance en première visite), il
 faudrait héberger les fichiers de police et les intégrer en `@font-face`.
-
-## Historique
-
-Ce dépôt hébergeait auparavant la page de présentation de David Bertrand.
-Elle a été remplacée par Bibul, mais reste consultable dans l'historique git :
-
-```bash
-git show 2320eb2:index.html > david-bertrand.html
-```
